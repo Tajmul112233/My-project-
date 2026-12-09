@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b35">
+<title>Brother's Cricket Club | Live Score</title>
+<style>
+:root{--green:#176b35;--green2:#238747;--pale:#eaf4ec;--bg:#f2f5f2;--ink:#17251b;--muted:#6d7b70;--line:#dce6dd;--red:#a52e25}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(120deg,#104d28,#238747);color:#fff;text-align:center;padding:16px 12px}
+header b{display:block;font-size:19px;letter-spacing:.5px}header small{opacity:.88}
+nav{display:flex;gap:6px;overflow:auto;position:sticky;top:0;z-index:5;background:#fff;padding:8px;box-shadow:0 2px 7px #0000000c}
+button{font:inherit;cursor:pointer}nav button,.btn{border:0;border-radius:10px;padding:10px 12px;background:var(--pale);color:var(--green);font-weight:750;white-space:nowrap}
+nav button.active,.primary{background:var(--green);color:#fff}
+main{max-width:850px;margin:auto;padding:12px;display:grid;gap:12px}
+.card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 9px #1020100b}
+h2{font-size:17px;margin:0 0 11px}.muted{font-size:12px;color:var(--muted)}
+.scoreline{display:flex;justify-content:space-between;align-items:center;gap:10px}.score{font-size:38px;font-weight:850;line-height:1.15}.bigcrr{font-size:20px;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:center}th:first-child,td:first-child{text-align:left}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid button,.extras button,.actions button{padding:13px 5px;border:0;border-radius:11px;background:var(--pale);color:var(--green);font-weight:800;font-size:16px}
+.grid button:nth-child(5){background:#d8f0df}.grid button:nth-child(7){background:#d9e8ff;color:#174b91}
+.extras,.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.actions{grid-template-columns:repeat(3,1fr)}
+.danger{background:#fff0ed!important;color:var(--red)!important}.fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+input,select{width:100%;padding:10px;border:1px solid #cbd8cc;border-radius:9px;font:inherit;background:#fff}
+label{display:block}.hidden{display:none!important}#overballs{font-size:19px;font-weight:800;color:var(--green);min-height:25px;word-break:break-word}
+.status{padding:9px;background:#fff8df;border-radius:9px;font-size:12px}.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:var(--pale);color:var(--green);font-size:11px;font-weight:800}
+.notice{display:none;text-align:center;font-weight:900;padding:12px;border-radius:10px;margin:0 12px;animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(.8);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes flash{0%,100%{box-shadow:0 0 0 #fff}50%{box-shadow:0 0 0 5px #ffe28a}}
+.flash{animation:flash .7s ease}
+.overlaybody{background:transparent!important;overflow:hidden}
+#overlayPage{min-height:100vh;display:flex;align-items:flex-end;padding:2vh 2vw;background:transparent}
+.overlaybar{width:100%;display:grid;grid-template-columns:minmax(0,1.5fr) auto;gap:12px;align-items:center;background:rgba(9,20,13,.94);color:#fff;border-left:6px solid #39c566;border-radius:9px;padding:9px 13px;box-shadow:0 3px 18px #0005;font-weight:700}
+.ovteam{font-size:11px;color:#b9e7c5;letter-spacing:.3px}.ovscore{font-size:27px;line-height:1.1;font-weight:900}.ovmeta{font-size:11px;color:#d2e8d7;font-weight:600}
+.ovplayers{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:5px;font-size:12px}.ovplayers span{white-space:nowrap}.ovplayers b{color:#fff}.striker-icon{display:inline-block;margin-left:3px;font-size:1em;line-height:1;vertical-align:middle;filter:drop-shadow(0 0 2px #39c566)}
+.ovbowler{font-size:11px;color:#c5d9ca;margin-top:4px}.ovright{text-align:right;white-space:nowrap}
+#overlayEvent{position:absolute;left:50%;top:35%;transform:translate(-50%,-50%);font-size:clamp(28px,7vw,64px);font-weight:1000;color:#fff;text-shadow:0 3px 12px #000;opacity:0;pointer-events:none}
+#overlayEvent.show{animation:eventPop 1.5s ease}
+@keyframes eventPop{0%{opacity:0;transform:translate(-50%,-35%) scale(.7)}20%,75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-65%) scale(1.1)}}
+.viewer{text-align:center}.viewer .score{font-size:48px}
+ul.clean{list-style:none;padding:0;margin:0}ul.clean li{padding:8px 3px;border-bottom:1px solid var(--line)}
+.smallbtn{padding:7px 10px;font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+@media(max-width:430px){.score{font-size:32px}.actions{grid-template-columns:repeat(2,1fr)}.overlaybar{padding:8px 9px;gap:7px}.ovscore{font-size:23px}.ovplayers{font-size:10px}.ovbowler,.ovmeta{font-size:10px}}
+
+.design-picker,.speed-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.design-picker button,.speed-picker button{border:1px solid #d7e1d8;border-radius:10px;padding:11px 5px;background:#f1f6f2;color:#176b35;font-weight:850}
+.design-picker button.active,.speed-picker button.active{background:#176b35;color:white}
+.speed-picker button{font-size:19px;padding:14px 4px}.speed-picker small{display:block;font-size:11px}
+#selectedSpeed{font-weight:850;color:#176b35;margin-top:10px}
+.overlay-wrap{display:flex;flex-direction:column;gap:5px;width:100%}
+.overlay-topline{display:flex;justify-content:space-between;align-items:center;color:white;font-size:12px;font-weight:900}
+.overlay-live{background:#e31824;border-radius:7px;padding:5px 12px;font-size:15px}
+.ovbrand{display:flex;align-items:center;gap:8px}
+.ovlogo{width:34px;height:34px;flex:0 0 34px;border-radius:8px;background:linear-gradient(145deg,#111,#176b35);border:2px solid #e6c94c;display:grid;place-items:center;font-size:10px;font-weight:1000}
+.ovballs{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;background:#07120c;border:1px solid #39c566;border-radius:9px;padding:5px}
+.ovballs-label{text-align:center;font-size:10px;color:#d5f5dc;font-weight:900}
+.ball-chip{width:27px;height:27px;border-radius:50%;display:inline-grid;place-items:center;background:#eee;color:#111;font-size:12px;font-weight:1000;border:2px solid white}
+.ball-chip.four{background:#13d64c;color:white}.ball-chip.six{background:#ffc400}.ball-chip.wicket{background:#e51c2a;color:white}.ball-chip.extra{background:#0879d9;color:white}
+.overlay-speed{font-size:11px;color:#ffe36b;font-weight:900;margin-top:4px}
+.overlaybar.theme-modern{background:linear-gradient(100deg,#06245e,#087bd7,#06153c);border-left:6px solid #39caff;box-shadow:0 0 14px #159dff}
+.overlaybar.theme-pill{border:2px solid #48e65c;border-radius:30px;background:rgba(0,35,12,.96);padding-left:16px}
+.overlaybar.theme-minimal{background:rgba(4,15,9,.95);border:0;border-bottom:4px solid #36d85d;border-radius:2px;box-shadow:none}
+.overlaybar.theme-stylish{background:linear-gradient(100deg,#07110b,#176b35 27%,#f2bd18 29%,#fff 50%,#151515 72%,#5b168d);border:2px solid #f2c52b;color:#111}
+.overlaybar.theme-stylish .ovteam,.overlaybar.theme-stylish .ovbowler,.overlaybar.theme-stylish .ovmeta{color:#111}
+.overlaybar.theme-logos{background:linear-gradient(100deg,#061e55,#1269c4,#f4f4f4);border:2px solid #f3d14b;color:#111}
+.overlaybar.theme-logos .ovteam,.overlaybar.theme-logos .ovbowler,.overlaybar.theme-logos .ovmeta{color:#111}
+@media(max-width:560px){.design-picker,.speed-picker{grid-template-columns:repeat(2,1fr)}.ball-chip{width:23px;height:23px;font-size:10px}}
+
+.bat-icon{display:inline-flex;align-items:center;vertical-align:middle;width:16px;height:16px;margin-left:3px;color:#f2c56b;filter:drop-shadow(0 0 2px #39c566)}
+.bat-icon svg{display:block;width:100%;height:100%}
+</style>
+</head>
+<body>
+<div id="app">
+<header><b>BROTHER’S CRICKET CLUB</b><small>CRICKET LIVE SCORE · PERSONAL SCORING SYSTEM</small></header>
+<nav id="mainNav">
+<button id="tabAdmin" class="active" onclick="showPage('admin')">Admin</button>
+<button id="tabViewer" onclick="showPage('viewer')">Live Score</button>
+<button id="tabOverlay" onclick="showPage('overlayPage')">Broadcast</button>
+<button id="tabSquad" onclick="showPage('squadPage')">Squad</button>
+<button id="tabSummary" onclick="showPage('summaryPage')">Summary</button>
+</nav>
+
+<main id="admin">
+<section class="card" id="scoreCard">
+ <div class="scoreline"><div><div class="muted" id="inningsLabel">1st Innings</div><div class="score"><span id="runs">0</span>/<span id="wkts">0</span> <span class="muted">(<span id="overs">0.0</span>)</span></div></div><div style="text-align:right"><div class="muted">CRR</div><div class="bigcrr" id="crr">0.00</div></div></div>
+ <div class="muted" id="matchLine">Brothers CC batting</div>
+</section>
+<div id="alertBox" class="notice"></div>
+<section class="card"><h2>Batting</h2><div style="overflow:auto"><table><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody id="batters"></tbody></table></div><h2 style="margin-top:15px">Bowling</h2><div style="overflow:auto"><table><thead><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Eco</th></tr></thead><tbody id="bowler"></tbody></table></div></section>
+<section class="card"><div class="row"><h2 style="margin:0">This over</h2><span class="pill" id="overLabel">Over 1</span></div><div id="overballs">—</div></section>
+<section class="card"><h2>Runs</h2><div class="grid" id="runbuttons"></div></section>
+<section class="card"><h2>Extras & wicket</h2><div class="extras">
+<button onclick="addExtra('Wide')">Wide</button><button onclick="addExtra('No Ball')">No Ball</button>
+<button onclick="addExtra('Bye')">Bye</button><button onclick="addExtra('Leg Bye')">Leg Bye</button>
+<button onclick="addPenalty()">Penalty</button><button class="danger" onclick="addWicket()">Wicket</button>
+</div></section>
+<section class="card"><h2>Match controls</h2><div class="actions">
+<button onclick="swapBatters()">Swap batters</button><button onclick="changeBowler()">Change bowler</button><button onclick="undo()">Undo</button>
+<button onclick="startNextInnings()">Next innings</button><button onclick="editNames()">Edit names</button><button class="danger" onclick="resetMatch()">Reset match</button>
+</div></section>
+<section class="card"><h2>Match setup</h2><div class="fields">
+<label class="muted">Batting team<input id="teamInput" value="Brothers CC"></label>
+<label class="muted">Opponent<input id="opponentInput" value="Opponent"></label>
+<label class="muted">Striker<input id="p1Input" value="Batter 1"></label>
+<label class="muted">Non-striker<input id="p2Input" value="Batter 2"></label>
+<label class="muted">Current bowler<input id="bowlerInput" value="Bowler 1"></label>
+<label class="muted">Overs per innings<input id="maxOversInput" type="number" min="1" max="100" value="10"></label>
+</div><button class="btn primary" style="width:100%;margin-top:10px" onclick="saveSetup()">Save match setup</button></section>
+<section class="card"><h2>Cloud sync · দুই ফোনে লাইভ স্কোর</h2>
+<p class="muted">Firebase Realtime Database-এর Web App config এখানে বসান। দুই ফোনেই একই Firebase config ও Room ID ব্যবহার করুন। Firebase Database Rules-এ read/write অনুমতি না থাকলে sync হবে না।</p>
+<div class="fields">
+<label class="muted">Room ID<input id="roomInput" value="brothers-match-01"></label>
+<label class="muted">Firebase API Key<input id="apiKeyInput" placeholder="AIza..."></label>
+<label class="muted">Project ID<input id="projectIdInput" placeholder="your-project-id"></label>
+<label class="muted">Database URL<input id="databaseUrlInput" placeholder="https://...firebasedatabase.app"></label>
+</div>
+<div class="actions" style="margin-top:10px"><button class="primary" onclick="connectFirebase()">Connect / Save</button><button onclick="copyOverlayUrl()">Copy overlay URL</button><button onclick="disconnectFirebase()">Disconnect</button></div>
+<p class="muted" id="cloudStatus">Cloud not connected · এই ফোনে Local Save চালু</p>
+</section>
+<section class="card"><h2>Mini Broadcast Design</h2><p class="muted">ছয়টি ডিজাইনের মধ্যে পছন্দেরটি বেছে নিন।</p><div class="design-picker" id="designPicker">
+<button data-design="classic" class="active" onclick="setOverlayDesign('classic')">1. Classic</button>
+<button data-design="modern" onclick="setOverlayDesign('modern')">2. Modern Blue</button>
+<button data-design="pill" onclick="setOverlayDesign('pill')">3. Compact Pill</button>
+<button data-design="minimal" onclick="setOverlayDesign('minimal')">4. Minimal</button>
+<button data-design="stylish" onclick="setOverlayDesign('stylish')">5. Stylish</button>
+<button data-design="logos" onclick="setOverlayDesign('logos')">6. Team Style</button></div></section>
+<section class="card"><h2>⚡ Bowling Speed (km/h)</h2><p class="muted">প্রতি বলের আগে স্পিড বেছে নিন।</p><div class="speed-picker" id="speedPicker">
+<button data-speed="100" onclick="setBowlingSpeed(100)">100<small>km/h</small></button><button data-speed="110" onclick="setBowlingSpeed(110)">110<small>km/h</small></button><button data-speed="120" class="active" onclick="setBowlingSpeed(120)">120<small>km/h</small></button><button data-speed="130" onclick="setBowlingSpeed(130)">130<small>km/h</small></button><button data-speed="140" onclick="setBowlingSpeed(140)">140<small>km/h</small></button><button data-speed="150" onclick="setBowlingSpeed(150)">150<small>km/h</small></button></div><div id="selectedSpeed">নির্বাচিত স্পিড: 120 km/h</div></section>
+<section class="card status">গুরুত্বপূর্ণ: এটি ব্যক্তিগত স্কোরিংয়ের জন্য তৈরি। ম্যাচের আগে দুই ফোনে একই Room ID দিয়ে sync পরীক্ষা করুন। Firebase-এর public read/write rules ব্যবহার করলে অন্যরাও ডেটা বদলাতে পারে—নিজের ঝুঁকি বুঝে rules সেট করুন।</section>
+</main>
+
+<main id="viewer" class="hidden"><section class="card viewer">
+<div class="muted" id="vteams">BROTHERS CC vs OPPONENT</div><div class="score"><span id="vruns">0</span>/<span id="vwkts">0</span></div>
+<h2><span id="vovers">0.0</span> overs · CRR <span id="vcrr">0.00</span></h2>
+<p id="vbatters">Batter 1 0 · Batter 2 0</p><p id="vbowler">Bowler 1 · 0.0-0-0-0</p><p class="muted" id="viewerStatus">Live score · Waiting for updates</p>
+</section></main>
+
+<main id="squadPage" class="hidden"><section class="card"><h2>Team Squad</h2>
+<p class="muted">খেলোয়াড়দের নাম কমা দিয়ে আলাদা করে লিখুন। যেমন: Ayan, Sabbir, Kamrul</p>
+<label class="muted">Squad members<textarea id="squadInput" rows="3" style="width:100%;padding:10px;border:1px solid #cbd8cc;border-radius:9px;font:inherit" placeholder="Player 1, Player 2, Player 3"></textarea></label>
+<button class="btn primary" style="width:100%;margin-top:9px" onclick="saveSquad()">Save squad</button></section>
+<section class="card"><h2>Squad list</h2><ul id="squadList" class="clean"></ul></section></main>
+
+<main id="summaryPage" class="hidden"><section class="card"><h2>Match summary</h2><div id="summaryContent" class="muted">Match summary will appear here.</div></section>
+<section class="card"><h2>Innings history</h2><div id="inningsHistory"></div></section></main>
+
+<div id="overlayPage" class="hidden"><div id="overlayEvent"></div><div class="overlay-wrap">
+<div class="overlay-topline"><span>BROTHER’S CRICKET CLUB</span><span class="overlay-live">● LIVE</span></div>
+<div class="overlaybar theme-classic" id="broadcastBar">
+<div><div class="ovbrand"><div class="ovlogo">BCC</div><div><div class="ovteam" id="oTeams">BROTHERS CC vs OPPONENT</div><div class="ovscore" id="oScore">0/0</div><div class="ovmeta">CRR: <span id="oCrr">0.00</span> · <span id="oOvers">0.0</span> Ov</div></div></div>
+<div class="ovplayers" id="oBatters"><span>Batter 1 <b>0</b> (0)</span><span>Batter 2 0 (0)</span></div><div class="ovbowler" id="oBowler">Bowler 1 · 0.0-0-0-0</div><div class="overlay-speed" id="oSpeed">⚡ 120 km/h</div></div>
+<div class="ovright"><div class="ovballs-label">THIS OVER</div><div class="ovballs" id="oBalls"><span class="ball-chip">•</span></div></div>
+</div></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+'use strict';
+const STORE='bcc_live_score_v3';
+const blankBat=(name)=>({name,r:0,b:0,f:0,s:0});
+function freshState(){return {team:'Brothers CC',opponent:'Opponent',maxOvers:10,innings:1,runs:0,wickets:0,legal:0,bat:[blankBat('Batter 1'),blankBat('Batter 2')],strike:0,bowl:{name:'Bowler 1',r:0,w:0,legal:0},extras:{wide:0,noball:0,bye:0,legbye:0,penalty:0},over:[],overNumber:1,squad:[],history:[],undo:[],lastEvent:null,matchComplete:false,speed:120,overlayDesign:'classic'};}
+function loadState(){try{const old=JSON.parse(localStorage.getItem(STORE));return old?{...freshState(),...old}:freshState()}catch(e){return freshState()}}
+let S=loadState(), db=null, roomRef=null, applyingRemote=false, writeTimer=null, eventTimer=null, activeRoom='';
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const overs=balls=>Math.floor(balls/6)+'.'+(balls%6);
+const crr=()=>S.legal?(S.runs/(S.legal/6)).toFixed(2):'0.00';
+const ordinal=n=>n===1?'1st':n===2?'2nd':n===3?'3rd':n+'th';
+function snapshot(){S.undo.push(JSON.stringify({...S,undo:[]}));if(S.undo.length>50)S.undo.shift()}
+function persist(){localStorage.setItem(STORE,JSON.stringify(S));render();if(roomRef&&!applyingRemote){clearTimeout(writeTimer);writeTimer=setTimeout(()=>roomRef.set(cloudSafeState()).catch(e=>setCloudStatus('Cloud write error: '+e.message)),180)}}
+function cloudSafeState(){return {...S,undo:[]}}
+function setCloudStatus(t){if($('cloudStatus'))$('cloudStatus').textContent=t}
+function flashAlert(msg,color='#fff',bg='#176b35'){const el=$('alertBox');el.textContent=msg;el.style.color=color;el.style.background=bg;el.style.display='block';el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');clearTimeout(eventTimer);eventTimer=setTimeout(()=>el.style.display='none',2300)}
+function showOverlayEvent(msg){const el=$('overlayEvent');if(!el)return;el.textContent=msg;el.classList.remove('show');void el.offsetWidth;el.classList.add('show')}
+function render(){
+ const runEl=$('runs');if(!runEl)return;
+ $('runs').textContent=S.runs;$('wkts').textContent=S.wickets;$('overs').textContent=overs(S.legal);$('crr').textContent=crr();
+ $('inningsLabel').textContent=ordinal(S.innings)+' Innings';
+ $('matchLine').textContent=S.team+' batting · '+S.opponent+' · '+(S.matchComplete?'Innings complete':S.legal>=S.maxOvers*6?'Overs completed':'Live scoring');
+ $('batters').innerHTML=S.bat.map((b,i)=>`<tr><td>${esc(b.name)}${i===S.strike?' <span class="striker-icon bat-icon" title="স্ট্রাইকে" aria-label="স্ট্রাইকে"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 2.2 21.8 8.2 10.1 19.9 6.4 16.2 15.8 2.2Z" fill="currentColor"/><path d="m5.1 17.5 1.4 1.4-2.8 2.8-1.4-1.4z" fill="currentColor"/><path d="m14.8 3.2 6 6" fill="none" stroke="#f2c56b" stroke-width="1.2"/></svg></span>':''}</td><td>${b.r}</td><td>${b.b}</td><td>${b.f}</td><td>${b.s}</td><td>${b.b?(b.r*100/b.b).toFixed(1):'0.0'}</td></tr>`).join('');
+ $('bowler').innerHTML=`<tr><td>${esc(S.bowl.name)}</td><td>${overs(S.bowl.legal)}</td><td>${S.bowl.r}</td><td>${S.bowl.w}</td><td>${S.bowl.legal?(S.bowl.r/(S.bowl.legal/6)).toFixed(2):'0.00'}</td></tr>`;
+ $('overballs').textContent=S.over.join(' ')||'—';$('overLabel').textContent='Over '+S.overNumber;
+ const teams=S.team+' vs '+S.opponent; $('vbatters').innerHTML=S.bat.map((b,i)=>`${esc(b.name)} ${b.r}${i===S.strike?' <span class="striker-icon bat-icon" title="স্ট্রাইকে" aria-label="স্ট্রাইকে"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 2.2 21.8 8.2 10.1 19.9 6.4 16.2 15.8 2.2Z" fill="currentColor"/><path d="m5.1 17.5 1.4 1.4-2.8 2.8-1.4-1.4z" fill="currentColor"/><path d="m14.8 3.2 6 6" fill="none" stroke="#f2c56b" stroke-width="1.2"/></svg></span>':''} (${b.b})`).join(' · ');
+ const bowlText=`${S.bowl.name} · ${overs(S.bowl.legal)}-${Math.floor(S.bowl.r)}-${S.bowl.w}`;
+ $('vteams').textContent=teams;$('vruns').textContent=S.runs;$('vwkts').textContent=S.wickets;$('vovers').textContent=overs(S.legal);$('vcrr').textContent=crr();$('vbowler').textContent=bowlText;
+ $('oTeams').textContent=teams;$('oScore').textContent=S.runs+'/'+S.wickets;$('oOvers').textContent=overs(S.legal);$('oCrr').textContent=crr();
+ $('oBatters').innerHTML=S.bat.map((b,i)=>`<span>${esc(b.name)} <b>${b.r}${i===S.strike?' <span class="striker-icon bat-icon" title="স্ট্রাইকে" aria-label="স্ট্রাইকে"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 2.2 21.8 8.2 10.1 19.9 6.4 16.2 15.8 2.2Z" fill="currentColor"/><path d="m5.1 17.5 1.4 1.4-2.8 2.8-1.4-1.4z" fill="currentColor"/><path d="m14.8 3.2 6 6" fill="none" stroke="#f2c56b" stroke-width="1.2"/></svg></span>':''}</b> (${b.b})</span>`).join('');
+ $('oBowler').textContent=bowlText;
+  if($('oSpeed'))$('oSpeed').textContent='⚡ '+(S.speed||120)+' km/h';
+  if($('oBalls')){const xs=S.over.slice(-6);$('oBalls').innerHTML=(xs.length?xs:['•']).map(x=>{let c='';if(/^4/.test(x))c='four';else if(/^6/.test(x))c='six';else if(x==='W')c='wicket';else if(/^(Wd|Nb|B|Lb)/.test(x))c='extra';return `<span class="ball-chip ${c}">${esc(x)}</span>`}).join('')}
+  if($('broadcastBar'))$('broadcastBar').className='overlaybar theme-'+(S.overlayDesign||'classic');
+  document.querySelectorAll('#designPicker button').forEach(b=>b.classList.toggle('active',b.dataset.design===(S.overlayDesign||'classic')));
+  document.querySelectorAll('#speedPicker button').forEach(b=>b.classList.toggle('active',Number(b.dataset.speed)===(S.speed||120)));
+  if($('selectedSpeed'))$('selectedSpeed').textContent='নির্বাচিত স্পিড: '+(S.speed||120)+' km/h';
+ $('squadList').innerHTML=S.squad.length?S.squad.map((p,i)=>`<li>${i+1}. ${esc(p)}</li>`).join(''):'<li class="muted">No squad members added yet.</li>';
+ $('summaryContent').innerHTML=`<b>${esc(S.team)}</b>: ${S.runs}/${S.wickets} in ${overs(S.legal)} overs<br>CRR: ${crr()}<br>Top active batter: ${esc([...S.bat].sort((a,b)=>b.r-a.r)[0]?.name||'—')}<br>Bowling: ${esc(S.bowl.name)} ${overs(S.bowl.legal)} overs, ${S.bowl.w} wickets`;
+ $('inningsHistory').innerHTML=S.history.length?S.history.map((h,i)=>`<p><b>${ordinal(i+1)} innings:</b> ${esc(h.team)} ${h.runs}/${h.wickets} (${overs(h.legal)} overs)</p>`).join(''):'<p class="muted">No completed innings recorded yet.</p>';
+}
+function setOverlayDesign(d){if(!['classic','modern','pill','minimal','stylish','logos'].includes(d))return;snapshot();S.overlayDesign=d;persist()}
+function setBowlingSpeed(v){if(![100,110,120,130,140,150].includes(Number(v)))return;snapshot();S.speed=Number(v);persist()}
+function showPage(id){['admin','viewer','overlayPage','squadPage','summaryPage'].forEach(x=>$(x).classList.toggle('hidden',x!==id));['Admin','Viewer','Overlay','Squad','Summary'].forEach(x=>{const b=$('tab'+x);if(b)b.classList.toggle('active',x.toLowerCase()===id.replace('Page',''))})}
+function canScore(){if(S.matchComplete){alert('এই ইনিংস শেষ। পরের ইনিংস শুরু করুন।');return false}if(S.wickets>=10){alert('সব উইকেট পড়ে গেছে।');return false}if(S.legal>=S.maxOvers*6){alert('নির্ধারিত ওভার শেষ।');return false}return true}
+function addLegalBall(label, batterFaced=true){S.legal++;S.bowl.legal++;if(batterFaced)S.bat[S.strike].b++;S.over.push(label);if(S.legal%6===0){S.over.push('·');S.overNumber++;S.strike=1-S.strike}}
+function score(n){if(!canScore())return;snapshot();S.runs+=n;const b=S.bat[S.strike];b.r+=n;if(n===4){b.f++;S.lastEvent='FOUR';flashAlert('FOUR!','#15562b','#d4edda');showOverlayEvent('FOUR!')}else if(n===6){b.s++;S.lastEvent='SIX';flashAlert('SIX!','#15562b','#d4edda');showOverlayEvent('SIX!')}else S.lastEvent=null;S.bowl.r+=n;addLegalBall(String(n));if(n%2)S.strike=1-S.strike;persist()}
+function customRun(){const n=Number(prompt('Runs (0–6):','1'));if(Number.isInteger(n)&&n>=0&&n<=6)score(n)}
+function addExtra(type){
+ if(!canScore())return;
+ let total=Number(prompt(type+'-এ মোট কত রান যোগ হবে? (কমপক্ষে 1)', '1'));if(!Number.isInteger(total)||total<1||total>100)return;
+ let batRuns=0;
+ if(type==='No Ball'){batRuns=Number(prompt('ব্যাটসম্যানের ব্যাটে কত রান? (0 থেকে মোট রানের মধ্যে)',String(Math.max(0,total-1))));if(!Number.isInteger(batRuns)||batRuns<0||batRuns>total)return}
+ snapshot();S.runs+=total;
+ if(type==='Wide'){S.extras.wide+=total;S.bowl.r+=total;S.over.push('Wd'+(total>1?'+'+(total-1):''))}
+ else if(type==='No Ball'){S.extras.noball+=total-batRuns;S.bat[S.strike].r+=batRuns;S.bowl.r+=total-batRuns;S.over.push('Nb'+(total>1?'+'+(total-1):''));if(batRuns%2)S.strike=1-S.strike}
+ else {S.extras[type==='Bye'?'bye':'legbye']+=total;addLegalBall((type==='Bye'?'B':'Lb')+(total>1?'+'+total:''),true);if(total%2)S.strike=1-S.strike}
+ S.lastEvent=null;persist()
+}
+function addPenalty(){const n=Number(prompt('Penalty runs to add:','5'));if(!Number.isInteger(n)||n<1||n>100)return;snapshot();S.runs+=n;S.extras.penalty+=n;S.over.push('P'+n);persist()}
+function addWicket(){
+ if(!canScore())return;
+ const how=prompt('Dismissal type (Bowled/Caught/LBW/Run out/Stumped/Hit wicket/Other):','Bowled');if(!how)return;
+ const dismissed=S.strike, isRunOut=/run\s*out/i.test(how);
+ snapshot();S.wickets++;S.bat[dismissed].b++;S.legal++;S.bowl.legal++;S.over.push('W');if(!isRunOut)S.bowl.w++;
+ S.lastEvent='WICKET';flashAlert('WICKET!','#721c24','#f8d7da');showOverlayEvent('WICKET!');
+ if(S.wickets>=10){S.matchComplete=true;persist();return}
+ const name=prompt('নতুন ব্যাটসম্যানের নাম:','New batter');S.bat[dismissed]=blankBat((name||'New batter').trim());S.strike=dismissed;
+ if(S.legal%6===0){S.over.push('·');S.overNumber++;S.strike=1-S.strike}
+ persist();if(S.squad.includes(name)){} 
+}
+function swapBatters(){snapshot();S.strike=1-S.strike;persist()}
+function changeBowler(){const name=prompt('নতুন বোলারের নাম:');if(!name||!name.trim())return;snapshot();S.bowl={name:name.trim(),r:0,w:0,legal:0};flashAlert('New Bowler: '+name,'#0c5460','#d1ecf1');showOverlayEvent('NEW BOWLER');persist()}
+function undo(){if(!S.undo.length){alert('Undo করার মতো কিছু নেই');return}const old=JSON.parse(S.undo.pop());old.undo=S.undo;S=old;persist()}
+function saveSetup(){snapshot();S.team=$('teamInput').value.trim()||S.team;S.opponent=$('opponentInput').value.trim()||S.opponent;S.bat[0].name=$('p1Input').value.trim()||S.bat[0].name;S.bat[1].name=$('p2Input').value.trim()||S.bat[1].name;S.bowl.name=$('bowlerInput').value.trim()||S.bowl.name;S.maxOvers=Math.max(1,Math.min(100,parseInt($('maxOversInput').value)||10));persist();alert('Match setup saved')}
+function editNames(){ $('teamInput').value=S.team;$('opponentInput').value=S.opponent;$('p1Input').value=S.bat[0].name;$('p2Input').value=S.bat[1].name;$('bowlerInput').value=S.bowl.name;$('maxOversInput').value=S.maxOvers;showPage('admin');$('teamInput').focus()}
+function startNextInnings(){if(!confirm('বর্তমান ইনিংসের স্কোর সংরক্ষণ করে পরের ইনিংস শুরু করবেন?'))return;snapshot();S.history.push({team:S.team,runs:S.runs,wickets:S.wickets,legal:S.legal});const oldTeam=S.team;S.team=S.opponent;S.opponent=oldTeam;S.innings++;S.runs=0;S.wickets=0;S.legal=0;S.over=[];S.overNumber=1;S.bat=[blankBat('Batter 1'),blankBat('Batter 2')];S.strike=0;S.bowl={name:'Bowler 1',r:0,w:0,legal:0};S.extras={wide:0,noball:0,bye:0,legbye:0,penalty:0};S.matchComplete=false;S.lastEvent=null;persist()}
+function resetMatch(){if(!confirm('সব ম্যাচ ডেটা মুছে নতুন ম্যাচ শুরু করবেন?'))return;S=freshState();persist()}
+function saveSquad(){S.squad=$('squadInput').value.split(',').map(x=>x.trim()).filter(Boolean);persist();alert('Squad saved')}
+function restoreInputs(){ $('teamInput').value=S.team;$('opponentInput').value=S.opponent;$('p1Input').value=S.bat[0].name;$('p2Input').value=S.bat[1].name;$('bowlerInput').value=S.bowl.name;$('maxOversInput').value=S.maxOvers;$('squadInput').value=S.squad.join(', ')}
+function setFirebaseFields(c){$('apiKeyInput').value=c.apiKey||'';$('projectIdInput').value=c.projectId||'';$('databaseUrlInput').value=c.databaseURL||'';$('roomInput').value=c.room||'brothers-match-01'}
+async function connectFirebase(){
+ const c={apiKey:$('apiKeyInput').value.trim(),projectId:$('projectIdInput').value.trim(),databaseURL:$('databaseUrlInput').value.trim(),room:$('roomInput').value.trim()||'brothers-match-01'};
+ if(!c.apiKey||!c.projectId||!c.databaseURL){alert('API Key, Project ID এবং Database URL পূরণ করুন');return}
+ if(!window.firebase){setCloudStatus('Firebase library load হয়নি—ইন্টারনেট সংযোগ পরীক্ষা করুন');return}
+ try{
+  localStorage.setItem('bcc_firebase_config',JSON.stringify(c));
+  if(!firebase.apps.length)firebase.initializeApp({apiKey:c.apiKey,authDomain:c.projectId+'.firebaseapp.com',databaseURL:c.databaseURL,projectId:c.projectId});
+  db=firebase.database();if(roomRef)roomRef.off();activeRoom=c.room;roomRef=db.ref('matches/'+activeRoom);
+  setCloudStatus('Connecting to '+activeRoom+'…');
+  roomRef.on('value',snap=>{
+   const data=snap.val();if(!data){roomRef.set(cloudSafeState()).catch(e=>setCloudStatus('Cloud write error: '+e.message));return}
+   applyingRemote=true;S={...freshState(),...data,undo:[]};localStorage.setItem(STORE,JSON.stringify(S));render();restoreInputs();applyingRemote=false;setCloudStatus('Connected · Room: '+activeRoom);
+  },err=>setCloudStatus('Cloud read error: '+err.message));
+ }catch(e){setCloudStatus('Connection error: '+e.message)}
+}
+function disconnectFirebase(){if(roomRef)roomRef.off();roomRef=null;db=null;activeRoom='';setCloudStatus('Disconnected · Local save active')}
+function copyOverlayUrl(){const u=new URL(location.href);u.searchParams.set('mode','overlay');u.searchParams.set('room', $('roomInput').value.trim()||'brothers-match-01');navigator.clipboard?.writeText(u.href).then(()=>alert('Overlay URL copied')).catch(()=>prompt('এই URL কপি করুন:',u.href))}
+function initOverlayMode(){
+ const params=new URLSearchParams(location.search);if(params.get('mode')!=='overlay')return;
+ document.body.classList.add('overlaybody');$('app').innerHTML=$('overlayPage').outerHTML;$('app').id='overlayRoot';
+ const saved=localStorage.getItem('bcc_firebase_config');let c=null;try{c=JSON.parse(saved)}catch(e){}
+ const room=params.get('room')||c?.room;
+ if(c&&room&&window.firebase){try{if(!firebase.apps.length)firebase.initializeApp({apiKey:c.apiKey,authDomain:c.projectId+'.firebaseapp.com',databaseURL:c.databaseURL,projectId:c.projectId});firebase.database().ref('matches/'+room).on('value',snap=>{const d=snap.val();if(!d)return;S={...freshState(),...d};drawStandaloneOverlay()})}catch(e){}}
+ drawStandaloneOverlay();
+}
+function drawStandaloneOverlay(){
+ const root=$('overlayRoot');if(!root)return;
+ const t=root.querySelector('#oTeams'),sc=root.querySelector('#oScore'),ovr=root.querySelector('#oOvers'),cr=root.querySelector('#oCrr'),bat=root.querySelector('#oBatters'),bowl=root.querySelector('#oBowler');
+ if(!t)return; t.textContent=S.team+' vs '+S.opponent;sc.textContent=S.runs+'/'+S.wickets;ovr.textContent=overs(S.legal);cr.textContent=crr();bat.innerHTML=S.bat.map((b,i)=>`<span>${esc(b.name)} <b>${b.r}${i===S.strike?' <span class="striker-icon bat-icon" title="স্ট্রাইকে" aria-label="স্ট্রাইকে"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.8 2.2 21.8 8.2 10.1 19.9 6.4 16.2 15.8 2.2Z" fill="currentColor"/><path d="m5.1 17.5 1.4 1.4-2.8 2.8-1.4-1.4z" fill="currentColor"/><path d="m14.8 3.2 6 6" fill="none" stroke="#f2c56b" stroke-width="1.2"/></svg></span>':''}</b> (${b.b})</span>`).join('');bowl.textContent=`${S.bowl.name} · ${overs(S.bowl.legal)}-${S.bowl.r}-${S.bowl.w}`;
+  const sp=root.querySelector('#oSpeed');if(sp)sp.textContent='⚡ '+(S.speed||120)+' km/h';
+  const bl=root.querySelector('#oBalls');if(bl){const xs=S.over.slice(-6);bl.innerHTML=(xs.length?xs:['•']).map(x=>{let c='';if(/^4/.test(x))c='four';else if(/^6/.test(x))c='six';else if(x==='W')c='wicket';else if(/^(Wd|Nb|B|Lb)/.test(x))c='extra';return `<span class="ball-chip ${c}">${esc(x)}</span>`}).join('')}
+  const br=root.querySelector('#broadcastBar');if(br)br.className='overlaybar theme-'+(S.overlayDesign||'classic');
+}
+$('runbuttons').innerHTML=[0,1,2,3,4,5,6].map(n=>`<button onclick="score(${n})">${n}</button>`).join('')+'<button onclick="customRun()">Other</button>';
+restoreInputs();render();initOverlayMode();
+</script>
+</body>
+</html>
